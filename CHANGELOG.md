@@ -4,6 +4,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 6 — Frontend
+- App React 19 + TypeScript + Vite em `apps/web` com identidade Immanu'AI (preto, amarelo e
+  branco), textos em português e cliente tipado gerado do OpenAPI (`openapi-fetch`).
+- Telas: login (com acesso à demo), carteira (indicadores, ranking da simulação de carteira,
+  busca e semáforo), empresa (visão geral, notas com upload e progresso do lote, detalhe da nota,
+  inconsistências com resumo e resolução, simulação de regime com gráfico e tabela, preço e
+  margem, explicação por IA) e configurações do escritório.
+- `scripts/seed_demo.py`: gera a demo com 25 empresas sintéticas, usuários
+  `demo@copiloto.dev` e `empresario@copiloto.dev` e simulação de carteira (`--reset` limpa).
+- Produtos agrupados por descrição, NCM e NBS (sem repetir item com classificação diferente).
+- CI: job do frontend (tipos, testes, build) e conferência do contrato OpenAPI gerado.
+- Teste de ponta a ponta `apps/web/e2e/smoke.mjs` (Chrome local, falha com erro no console).
+- Decisões registradas no ADR-014.
+
 ### Etapa 5 — Simulações e IA
 - Simulação de regime (com projeção opcional para as regras de outra data), preço/margem
   (margem desejada → preço, ou preço → margem) e carteira assíncrona com progresso e ranking.

@@ -22,7 +22,11 @@ Comandos:
 - Lint e tipos: uv run ruff check . && uv run ruff format --check . && uv run mypy
 - Gerar demo: uv run python scripts/seed_demo.py (Etapa 4+)
 
-Estado atual: Etapas 0 a 5 concluídas (ver CHANGELOG.md). Próxima: Etapa 6 (frontend).
+Estado atual: Etapas 0 a 6 concluídas (ver CHANGELOG.md). Próxima: Etapa 7 (relatórios e deploy).
+Frontend: cd apps/web && npm install && npm run dev (Vite 5173, proxy /api para a API em 8010).
+API local: uv run uvicorn app.main:app --app-dir apps/api/src --port 8010
+Worker: PYTHONPATH=apps/api/src uv run arq app.workers.main.WorkerSettings
+Mudou schema da API: uv run python scripts/export_openapi.py && (cd apps/web && npm run gen:api)
 Testes da API precisam do Postgres do docker compose (porta 5434); criam o banco copiloto_test.
 Regras do motor: docs/rules/engine-rules.md. Marca: docs/brand/ (Immanu'AI).
 - Gerar notas sintéticas: uv run python -m synthetic_data generate-portfolio --companies 25 --seed 7 --out ./data/demo

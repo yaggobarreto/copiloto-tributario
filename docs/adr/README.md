@@ -15,3 +15,4 @@
 | [ADR-011](011-extensoes-do-esquema.md) | Extensões do esquema de dados e decisões de multi-tenancy |
 | [ADR-012](012-ingestao-e-validacao.md) | Decisões de ingestão e validação |
 | [ADR-013](013-simulacoes-e-ia.md) | Simulações e explicação por IA |
+| [ADR-014](014-frontend.md) | Frontend web |

@@ -43,3 +43,28 @@ jobs:
         run: uv run pytest tools/synthetic-data/tests
       - name: Testes API (cobertura >= 75%)
         run: uv run pytest apps/api/tests --cov=app --cov-fail-under=75
+      - name: Contrato OpenAPI do frontend atualizado
+        run: uv run python scripts/export_openapi.py && git diff --exit-code apps/web/openapi.json
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Instalar dependências
+        run: npm ci
+      - name: Tipos gerados conferem com o contrato
+        run: npm run gen:api && git diff --exit-code src/api/schema.d.ts
+      - name: Tipos
+        run: npm run typecheck
+      - name: Testes
+        run: npm test
+      - name: Build
+        run: npm run build

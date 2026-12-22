@@ -134,7 +134,7 @@ def list_products(company_id: uuid.UUID, t: TenantDep, limit: int = 20) -> list[
             FiscalDocumentItem.description,
             FiscalDocumentItem.ncm,
             FiscalDocumentItem.nbs,
-            FiscalDocumentItem.c_class_trib,
+            func.max(FiscalDocumentItem.c_class_trib),
             quantity,
             revenue,
         )
@@ -144,7 +144,6 @@ def list_products(company_id: uuid.UUID, t: TenantDep, limit: int = 20) -> list[
             FiscalDocumentItem.description,
             FiscalDocumentItem.ncm,
             FiscalDocumentItem.nbs,
-            FiscalDocumentItem.c_class_trib,
         )
         .order_by(revenue.desc())
         .limit(clamp_limit(limit))
