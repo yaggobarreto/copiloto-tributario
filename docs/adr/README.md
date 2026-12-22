@@ -13,3 +13,4 @@
 | [ADR-009](009-dados-sinteticos.md) | Dados sintéticos em desenvolvimento e demo |
 | [ADR-010](010-workspace-uv.md) | Workspace uv para o monorepo Python |
 | [ADR-011](011-extensoes-do-esquema.md) | Extensões do esquema de dados e decisões de multi-tenancy |
+| [ADR-012](012-ingestao-e-validacao.md) | Decisões de ingestão e validação |

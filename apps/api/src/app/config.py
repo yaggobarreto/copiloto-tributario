@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     cbs_ibs_mandatory_from: date = date(2026, 1, 1)
     tax_tolerance: Decimal = Decimal("0.02")
     risk_variation_threshold: Decimal = Decimal("0.10")
+    analysis_window_months: int = 12
+    """VAL-010: meses de distância da mediana do lote a partir dos quais a nota é sinalizada."""
     report_url_ttl_seconds: int = 300
 
     @model_validator(mode="after")

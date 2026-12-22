@@ -23,9 +23,11 @@ total/IBSCBSTot
 - Percentuais (`pCBS`, `pIBSUF`, ...) em pontos percentuais com 4 casas (ex.: `8.8000`).
 - **Simplificações:** os totais omitem campos de diferimento, devolução e crédito presumido
   (`vDif`, `vDevTrib`, `vCredPres`...); ICMS/IPI/PIS/Cofins não são gerados.
-- **Pendência (Etapa 4):** conferir nomes e cardinalidade de todos os campos contra a versão
-  vigente da NT (v1.61, dez/2026) antes de escrever o mapeamento em
-  `apps/api/.../ingestion/mappings/nfe.py`, e registrar aqui a versão usada.
+- **Mapeamento na API:** `apps/api/src/app/modules/ingestion/mappings/nfe.py`
+  (`nfe-4.00/rtc-nt2025.002@1`) lê exatamente a estrutura acima.
+- **Pendência:** conferir nomes e cardinalidade de todos os campos contra a versão vigente da NT
+  (v1.61, dez/2026) antes de importar XML real; até lá, o mapeamento cobre só a estrutura dos
+  documentos sintéticos (ADR-012).
 
 Fontes: [NT 2025.002 v1.61 (CGIBS)](https://www.cgibs.gov.br/upload/arquivos/202612/18063654-acesse-a-nt-2025-002-v1-61-rtc-nf-e-ibs-cbs-is-atc-16-cgibs-e-rfb-1.pdf).
 

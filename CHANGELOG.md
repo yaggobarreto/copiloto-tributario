@@ -4,6 +4,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 4 — Ingestão e validação
+- Abstração de storage (`local` e S3/R2 via boto3) com links de download assinados (HMAC).
+- Upload de XML/ZIP em `POST /companies/{id}/documents/upload` (202 + lote), com limites de
+  tamanho, quantidade de arquivos e tamanho descompactado, e bloqueio de path traversal.
+- Fila arq (worker `app.workers.main.WorkerSettings`) e modo `TASKS_INLINE` para testes.
+- Parser seguro (sem entidades, sem rede, DOCTYPE recusado) e mapeamentos por layout:
+  NF-e/NFC-e 4.00 com grupo IBSCBS e NFS-e simplificada.
+- Idempotência por `(company_id, access_key)`, direção pela posição do CNPJ da empresa,
+  transação por arquivo, status `pending/processing/done/partial/failed`.
+- Catálogo VAL-001 a VAL-010 com classes registradas; VAL-004/005 recalculam com o tax-engine.
+- Endpoints de lotes, notas (filtros + cursor), detalhe da nota, inconsistências (lista, resumo
+  por código, mudança de status com auditoria) e catálogo de validações.
+- Testes: 5 perfis sintéticos importados com todos os erros intencionais detectados e sem falsos
+  positivos, reenvio sem duplicatas, XXE, entidades, ZIP bomb, path traversal, isolamento.
+- Decisões registradas no ADR-012.
+
 ### Etapa 3 — Banco, autenticação e multi-tenancy
 - Migração Alembic `0001` com o esquema da SPEC §7.2 (+ extensões do ADR-011), índices, RLS
   (`ENABLE` + `FORCE`) em todas as tabelas de negócio e permissões do usuário `app_user`.

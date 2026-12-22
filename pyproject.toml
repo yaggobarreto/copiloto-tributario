@@ -54,6 +54,10 @@ mypy_path = ["packages/tax-engine/src", "apps/api/src", "tools/synthetic-data/sr
 explicit_package_bases = true
 files = ["packages/tax-engine/src", "apps/api/src", "tools/synthetic-data/src"]
 
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*", "botocore.*", "weasyprint", "weasyprint.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers --import-mode=importlib"
 pythonpath = ["packages/tax-engine/tests", "apps/api/tests"]
