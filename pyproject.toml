@@ -1,7 +1,7 @@
 [project]
 name = "copiloto-tributario"
 version = "0.0.0"
-description = "Monorepo do Copiloto Tributário (workspace uv)"
+description = "Monorepo do Immanu'AI (workspace uv)"
 requires-python = ">=3.12"
 
 [tool.uv]

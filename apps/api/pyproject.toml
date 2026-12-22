@@ -1,7 +1,7 @@
 [project]
 name = "copiloto-api"
 version = "0.1.0"
-description = "API do Copiloto Tributário (monolito modular FastAPI)."
+description = "API do Immanu'AI (monolito modular FastAPI)."
 requires-python = ">=3.12"
 dependencies = [
     "tax-engine",

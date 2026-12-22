@@ -70,7 +70,7 @@ def create_app() -> FastAPI:
     init_sentry(settings.sentry_dsn, settings.app_env)
 
     app = FastAPI(
-        title="Copiloto Tributário API",
+        title="Immanu'AI API",
         version=API_VERSION,
         description="Simulação do impacto da reforma tributária (CBS/IBS). Dados sintéticos.",
     )

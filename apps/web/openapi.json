@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Copiloto Tributário API",
+    "title": "Immanu'AI API",
     "description": "Simulação do impacto da reforma tributária (CBS/IBS). Dados sintéticos.",
     "version": "0.1.0"
   },

@@ -1,4 +1,4 @@
-# Copiloto Tributário — instruções para o agente
+# Immanu'AI (repositório copiloto-tributario) — instruções para o agente
 
 Especificação completa: docs/SPEC.md (leia antes de qualquer tarefa).
 

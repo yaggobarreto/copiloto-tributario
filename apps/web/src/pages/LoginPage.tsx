@@ -31,7 +31,7 @@ export function LoginPage() {
     <div className="login-page">
       <section className="login-hero">
         <img src="/immanuai-logo-dark.png" alt="Immanu'AI" />
-        <h1>Copiloto Tributário</h1>
+        <h1>Immanu'AI</h1>
         <p className="slogan">Seu aliado na nova era.</p>
         <p>
           Simule o impacto da reforma tributária (CBS e IBS) a partir das notas fiscais: compare regimes, ajuste

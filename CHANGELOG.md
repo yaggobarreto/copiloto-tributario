@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Marca
+- O produto passa a se chamar Immanu'AI nas telas, no título do site, na documentação da API, no
+  README e no relatório PDF (ADR-016). Identificadores internos mantêm `copiloto`.
+
 ### Etapa 8 — Portfólio
 - README de vitrine: problema e solução, GIF do fluxo, credenciais da demo, 3 comandos para rodar,
   diagrama de arquitetura, destaques técnicos, qualidade e links para ADRs e operação.

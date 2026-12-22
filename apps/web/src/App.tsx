@@ -24,8 +24,8 @@ function Shell() {
         <NavLink to="/" className="brand" aria-label="Início">
           <img src="/immanuai-logo-dark.png" alt="" />
           <span>
-            <strong>Copiloto Tributário</strong>
-            <small>Immanu'AI · Seu aliado na nova era.</small>
+            <strong>Immanu'AI</strong>
+            <small>Seu aliado na nova era.</small>
           </span>
         </NavLink>
         <nav className="nav">

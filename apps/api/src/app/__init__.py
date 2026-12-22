@@ -1,1 +1,1 @@
-"""API do Copiloto Tributário."""
+"""API do Immanu'AI."""

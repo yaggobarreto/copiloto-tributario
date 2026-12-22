@@ -1,4 +1,6 @@
-# Copiloto Tributário
+# Immanu'AI
+
+*Seu aliado na nova era.* Simulador da reforma tributária (CBS e IBS) para escritórios contábeis.
 
 [![CI](https://github.com/yaggobarreto/copiloto-tributario/actions/workflows/ci.yml/badge.svg)](https://github.com/yaggobarreto/copiloto-tributario/actions/workflows/ci.yml)
 ![cobertura tax-engine 99%](https://img.shields.io/badge/cobertura%20tax--engine-99%25-brightgreen)
@@ -6,13 +8,13 @@
 ![tax-engine Apache-2.0](https://img.shields.io/badge/tax--engine-Apache--2.0-blue)
 
 **Escritórios contábeis vão precisar explicar a cada cliente quanto a reforma tributária (CBS e
-IBS) muda o imposto, o preço e a margem. O Copiloto Tributário lê as notas fiscais da carteira,
+IBS) muda o imposto, o preço e a margem. O Immanu'AI lê as notas fiscais da carteira,
 simula os cenários com um motor de regras versionado e entrega a resposta em um relatório com a
 marca do escritório.**
 
 > ⚠️ **Projeto com dados sintéticos. Regras de exemplo; não usar para apuração real.**
 
-Identidade visual: **Immanu'AI**, "Seu aliado na nova era." ([docs/brand](docs/brand/)).
+Identidade visual: preto, amarelo e branco ([docs/brand](docs/brand/)). O nome do repositório (`copiloto-tributario`) vem do nome de trabalho do projeto.
 
 ![Fluxo da demo: carteira, empresa, nota, simulação de regime, preço, inconsistências e relatórios](docs/media/demo.gif)
 
