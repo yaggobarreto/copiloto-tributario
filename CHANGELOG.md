@@ -4,6 +4,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 8 — Portfólio
+- README de vitrine: problema e solução, GIF do fluxo, credenciais da demo, 3 comandos para rodar,
+  diagrama de arquitetura, destaques técnicos, qualidade e links para ADRs e operação.
+- `packages/tax-engine` pronto para publicação: licença Apache-2.0, README com exemplo de uso,
+  pacote gerado com `uv build --package tax-engine`.
+- Validação contra a calculadora oficial: 20 casos calculados pelo motor
+  (`scripts/validation_cases.py`) em `docs/rules/validation.md`; a comparação manual está pendente.
+- Pendências que dependem de contas externas: demo pública (VM e domínio), publicação no PyPI e
+  vídeo de 2 minutos.
+
 ### Etapa 7 — Relatórios, deploy e observabilidade
 - Relatório PDF white-label (Jinja2 + WeasyPrint) gerado no worker: capa com logo e cor do
   escritório, resumo executivo (IA verificada ou texto padrão), comparação de regimes com gráfico e

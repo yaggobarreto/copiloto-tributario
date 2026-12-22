@@ -22,7 +22,7 @@ Comandos:
 - Lint e tipos: uv run ruff check . && uv run ruff format --check . && uv run mypy
 - Gerar demo: uv run python scripts/seed_demo.py (Etapa 4+)
 
-Estado atual: Etapas 0 a 7 concluídas (ver CHANGELOG.md). Próxima: Etapa 8 (portfólio).
+Estado atual: Etapas 0 a 8 concluídas (ver CHANGELOG.md). Pendências externas: demo pública (VM), PyPI, vídeo, validação na calculadora oficial (docs/rules/validation.md).
 Pilha completa (PDF funciona só aqui no Windows): docker compose -f docker-compose.prod.yml --env-file .env.stack up -d --build
   e depois: docker compose -f docker-compose.prod.yml --env-file .env.stack exec api python scripts/seed_demo.py (site em http://localhost:8088)
 Operação, deploy e backup: docs/operations.md
