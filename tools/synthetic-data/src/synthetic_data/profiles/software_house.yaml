@@ -1,0 +1,44 @@
+# Perfil sintético. NCMs reais; códigos NBS, preços, volumes e cClassTrib são EXEMPLO/ilustrativos.
+name: software_house
+description: "Software house (serviços digitais B2B, Simples Nacional)"
+tax_regime: simples
+cbs_ibs_option: simples_hibrido
+sector_profile: servicos
+cnae: "6201501"
+trade_name_words: [Tecnologia, Sistemas, Software, Digital]
+states: [SP, SC, RS, PE]
+monthly_revenue: {min: "40000", max: "200000"}
+seasonality: ["0.90", "0.95", "1.00", "1.00", "1.00", "1.00", "1.00", "1.00", "1.00", "1.00", "1.05", "1.10"]
+sales:
+  b2b_share: "1.00"
+  docs_per_month: {min: 8, max: 20}
+  b2b_customers: 10
+  items:
+    - {description: "Licença de uso de software (SaaS) mensal", kind: service, nbs: "1.1502.10.00", unit: UN, price: {min: "800.00", max: "4000.00"}, weight: 4}
+    - {description: "Desenvolvimento de software sob encomenda (hora)", kind: service, nbs: "1.1501.10.00", unit: H, price: {min: "120.00", max: "220.00"}, weight: 3}
+    - {description: "Suporte técnico mensal", kind: service, nbs: "1.1506.00.00", unit: UN, price: {min: "500.00", max: "2500.00"}, weight: 2}
+purchases:
+  ratio: "0.15"
+  docs_per_month: {min: 3, max: 6}
+  segments:
+    - name: "Hospedagem em nuvem"
+      weight: 3
+      suppliers: 1
+      regimes: [real]
+      items:
+        - {description: "Serviço de computação em nuvem", kind: service, nbs: "1.1505.00.00", unit: UN, price: {min: "1500.00", max: "8000.00"}}
+    - name: "Coworking"
+      weight: 1
+      suppliers: 1
+      regimes: [simples]
+      items:
+        - {description: "Locação de posições de trabalho", kind: service, nbs: "1.1101.10.00", unit: UN, price: {min: "1200.00", max: "4000.00"}}
+    - name: "Equipamentos de informática"
+      weight: 1
+      suppliers: 1
+      regimes: [real]
+      items:
+        - {description: "Notebook", ncm: "84713012", unit: UN, price: {min: "4500.00", max: "9000.00"}}
+        - {description: "Monitor 27 polegadas", ncm: "85285200", unit: UN, price: {min: "1200.00", max: "2500.00"}}
+errors:
+  rate: "0.05"

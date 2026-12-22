@@ -1,0 +1,50 @@
+# Perfil sintético. NCMs reais; preços, volumes e cClassTrib são EXEMPLO.
+name: distribuidora
+description: "Distribuidora de alimentos (comércio atacadista, Lucro Real)"
+tax_regime: real
+cbs_ibs_option: regular
+sector_profile: comercio
+cnae: "4639701"
+trade_name_words: [Distribuidora, Atacadista, Comercial]
+states: [SP, MG, GO, PR]
+monthly_revenue: {min: "800000", max: "1500000"}
+seasonality: ["0.90", "0.90", "1.00", "1.00", "1.00", "1.00", "1.00", "1.00", "1.00", "1.05", "1.10", "1.20"]
+sales:
+  b2b_share: "1.00"
+  docs_per_month: {min: 60, max: 90}
+  b2b_customers: 15
+  items:
+    - {description: "Arroz tipo 1 5kg (fardo 6)", ncm: "10063021", unit: FD, price: {min: "130.00", max: "190.00"}, weight: 3}
+    - {description: "Feijão carioca 1kg (fardo 10)", ncm: "07133319", unit: FD, price: {min: "70.00", max: "110.00"}, weight: 3}
+    - {description: "Óleo de soja 900ml (cx 20)", ncm: "15079011", unit: CX, price: {min: "130.00", max: "180.00"}, weight: 2}
+    - {description: "Açúcar cristal 5kg (fardo 6)", ncm: "17019900", unit: FD, price: {min: "90.00", max: "130.00"}, weight: 2}
+    - {description: "Macarrão espaguete 500g (cx 24)", ncm: "19021900", unit: CX, price: {min: "75.00", max: "110.00"}, weight: 2}
+    - {description: "Café torrado e moído 500g (cx 10)", ncm: "09012100", unit: CX, price: {min: "160.00", max: "260.00"}, weight: 2}
+purchases:
+  ratio: "0.78"
+  docs_per_month: {min: 15, max: 25}
+  segments:
+    - name: "Indústria de alimentos"
+      weight: 4
+      suppliers: 4
+      regimes: [real]
+      items:
+        - {description: "Arroz tipo 1 5kg (fardo 6)", ncm: "10063021", unit: FD, price: {min: "105.00", max: "150.00"}}
+        - {description: "Óleo de soja 900ml (cx 20)", ncm: "15079011", unit: CX, price: {min: "105.00", max: "145.00"}}
+        - {description: "Macarrão espaguete 500g (cx 24)", ncm: "19021900", unit: CX, price: {min: "58.00", max: "85.00"}}
+        - {description: "Café torrado e moído 500g (cx 10)", ncm: "09012100", unit: CX, price: {min: "125.00", max: "200.00"}}
+    - name: "Cooperativa agrícola"
+      weight: 2
+      suppliers: 2
+      regimes: [presumido, simples]
+      items:
+        - {description: "Feijão carioca 1kg (fardo 10)", ncm: "07133319", unit: FD, price: {min: "55.00", max: "85.00"}}
+        - {description: "Açúcar cristal 5kg (fardo 6)", ncm: "17019900", unit: FD, price: {min: "70.00", max: "100.00"}}
+    - name: "Transportadora"
+      weight: 1
+      suppliers: 2
+      regimes: [simples, presumido]
+      items:
+        - {description: "Frete rodoviário de cargas", kind: service, nbs: "1.0502.11.00", unit: UN, price: {min: "1500.00", max: "6000.00"}}
+errors:
+  rate: "0.04"

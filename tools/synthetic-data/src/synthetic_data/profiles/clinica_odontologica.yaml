@@ -1,0 +1,41 @@
+# Perfil sintético. NCMs reais; códigos NBS, preços, volumes e cClassTrib são EXEMPLO/ilustrativos.
+name: clinica_odontologica
+description: "Clínica odontológica (serviços de saúde, Lucro Presumido)"
+tax_regime: presumido
+cbs_ibs_option: regular
+sector_profile: servicos
+cnae: "8630504"
+trade_name_words: [Clínica Odontológica, Odonto, Sorriso]
+states: [SP, PE, CE, SC]
+monthly_revenue: {min: "90000", max: "220000"}
+seasonality: ["0.85", "0.95", "1.05", "1.00", "1.00", "0.95", "0.90", "1.05", "1.05", "1.05", "1.05", "0.90"]
+sales:
+  b2b_share: "0.30"
+  docs_per_month: {min: 35, max: 60}
+  b2b_customers: 4
+  items:
+    - {description: "Consulta odontológica", kind: service, nbs: "1.2301.22.00", unit: UN, price: {min: "150.00", max: "300.00"}, c_class_trib: "200000", weight: 4}
+    - {description: "Limpeza e profilaxia", kind: service, nbs: "1.2301.22.00", unit: UN, price: {min: "180.00", max: "350.00"}, c_class_trib: "200000", weight: 3}
+    - {description: "Restauração em resina", kind: service, nbs: "1.2301.22.00", unit: UN, price: {min: "250.00", max: "500.00"}, c_class_trib: "200000", weight: 3}
+    - {description: "Tratamento de canal", kind: service, nbs: "1.2301.22.00", unit: UN, price: {min: "800.00", max: "1600.00"}, c_class_trib: "200000", weight: 1}
+    - {description: "Clareamento dental", kind: service, nbs: "1.2301.22.00", unit: UN, price: {min: "700.00", max: "1500.00"}, weight: 1}
+purchases:
+  ratio: "0.25"
+  docs_per_month: {min: 6, max: 12}
+  segments:
+    - name: "Materiais odontológicos"
+      weight: 3
+      suppliers: 2
+      regimes: [real, presumido]
+      items:
+        - {description: "Resina composta (seringa)", ncm: "30064020", unit: UN, price: {min: "60.00", max: "140.00"}}
+        - {description: "Anestésico local (cx 50)", ncm: "30049099", unit: CX, price: {min: "180.00", max: "320.00"}}
+        - {description: "Luvas de procedimento (cx 100)", ncm: "40151900", unit: CX, price: {min: "28.00", max: "55.00"}}
+    - name: "Laboratório de prótese"
+      weight: 2
+      suppliers: 1
+      regimes: [simples]
+      items:
+        - {description: "Confecção de prótese dentária", kind: service, nbs: "1.2301.29.00", unit: UN, price: {min: "300.00", max: "1200.00"}}
+errors:
+  rate: "0.05"

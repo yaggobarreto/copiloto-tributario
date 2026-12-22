@@ -8,10 +8,11 @@ requires-python = ">=3.12"
 package = false
 
 [tool.uv.workspace]
-members = ["packages/tax-engine", "apps/api"]
+members = ["packages/tax-engine", "apps/api", "tools/synthetic-data"]
 
 [tool.uv.sources]
 tax-engine = { workspace = true }
+synthetic-data = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -21,12 +22,16 @@ dev = [
     "pytest-cov>=6.0",
     "hypothesis>=6.120",
     "httpx>=0.28",
+    "lxml>=5.3",
+    "lxml-stubs>=0.5",
+    "types-PyYAML>=6.0",
+    "synthetic-data",
 ]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages/tax-engine/src", "apps/api/src"]
+src = ["packages/tax-engine/src", "apps/api/src", "tools/synthetic-data/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "RUF", "S", "DTZ", "PT"]
@@ -34,14 +39,16 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101"]
+# Gerador sintético: PRNG semeado é proposital (determinismo), não há uso criptográfico.
+"tools/synthetic-data/**" = ["S311"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = ["packages/tax-engine/src", "apps/api/src"]
+mypy_path = ["packages/tax-engine/src", "apps/api/src", "tools/synthetic-data/src"]
 explicit_package_bases = true
-files = ["packages/tax-engine/src", "apps/api/src"]
+files = ["packages/tax-engine/src", "apps/api/src", "tools/synthetic-data/src"]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers --import-mode=importlib"
-testpaths = ["packages/tax-engine/tests", "apps/api/tests"]
+testpaths = ["packages/tax-engine/tests", "apps/api/tests", "tools/synthetic-data/tests"]

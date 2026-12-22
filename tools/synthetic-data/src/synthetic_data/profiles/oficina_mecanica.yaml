@@ -1,0 +1,42 @@
+# Perfil sintético. NCMs reais; códigos NBS, preços, volumes e cClassTrib são EXEMPLO/ilustrativos.
+name: oficina_mecanica
+description: "Oficina mecânica (serviços + venda de peças, Simples Nacional)"
+tax_regime: simples
+cbs_ibs_option: simples_padrao
+sector_profile: servicos
+cnae: "4520001"
+trade_name_words: [Auto Center, Oficina, Mecânica]
+states: [SP, RJ, GO, RS]
+monthly_revenue: {min: "50000", max: "130000"}
+seasonality: ["1.10", "0.95", "1.00", "1.00", "0.95", "0.95", "1.10", "1.00", "1.00", "1.00", "1.00", "0.95"]
+sales:
+  b2b_share: "0.25"
+  docs_per_month: {min: 30, max: 50}
+  b2b_customers: 6
+  items:
+    - {description: "Serviço de revisão preventiva", kind: service, nbs: "1.2001.33.00", unit: UN, price: {min: "250.00", max: "600.00"}, weight: 4}
+    - {description: "Mão de obra mecânica (hora)", kind: service, nbs: "1.2001.33.00", unit: H, price: {min: "120.00", max: "180.00"}, weight: 4}
+    - {description: "Alinhamento e balanceamento", kind: service, nbs: "1.2001.33.00", unit: UN, price: {min: "90.00", max: "160.00"}, weight: 2}
+    - {description: "Pastilha de freio (jogo)", ncm: "87083090", cfop: "5405", unit: JG, price: {min: "120.00", max: "320.00"}, weight: 3}
+    - {description: "Óleo de motor 1L", ncm: "27101932", cfop: "5405", unit: UN, price: {min: "35.00", max: "70.00"}, weight: 4}
+    - {description: "Filtro de óleo", ncm: "84212300", cfop: "5405", unit: UN, price: {min: "30.00", max: "80.00"}, weight: 3}
+purchases:
+  ratio: "0.35"
+  docs_per_month: {min: 8, max: 14}
+  segments:
+    - name: "Distribuidora de autopeças"
+      weight: 4
+      suppliers: 3
+      regimes: [real, presumido, simples]
+      items:
+        - {description: "Pastilha de freio (jogo)", ncm: "87083090", unit: JG, price: {min: "60.00", max: "160.00"}}
+        - {description: "Filtro de óleo", ncm: "84212300", unit: UN, price: {min: "15.00", max: "40.00"}}
+        - {description: "Pneu aro 14", ncm: "40111000", unit: UN, price: {min: "250.00", max: "420.00"}}
+    - name: "Lubrificantes"
+      weight: 2
+      suppliers: 1
+      regimes: [real]
+      items:
+        - {description: "Óleo de motor 1L (cx 24)", ncm: "27101932", unit: CX, price: {min: "450.00", max: "800.00"}}
+errors:
+  rate: "0.05"

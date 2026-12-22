@@ -1,0 +1,55 @@
+# Perfil sintético. NCMs reais (classificação pública); preços, volumes e cClassTrib são EXEMPLO.
+name: padaria
+description: "Padaria de bairro (comércio de alimentos, Simples Nacional)"
+tax_regime: simples
+cbs_ibs_option: simples_padrao
+sector_profile: comercio
+cnae: "1091102"
+trade_name_words: [Padaria, Panificadora, Pães e Doces]
+states: [SP, MG, PR, BA]
+monthly_revenue: {min: "60000", max: "150000"}
+seasonality: ["0.95", "0.90", "0.95", "1.00", "1.00", "1.05", "1.10", "1.00", "0.95", "1.00", "1.05", "1.30"]
+sales:
+  b2b_share: "0.10"
+  docs_per_month: {min: 30, max: 50}
+  b2b_customers: 5
+  items:
+    - {description: "Pão francês (kg)", ncm: "19059090", cfop: "5101", unit: KG, price: {min: "14.00", max: "22.00"}, weight: 6}
+    - {description: "Bolo caseiro", ncm: "19059090", cfop: "5101", unit: UN, price: {min: "25.00", max: "45.00"}, weight: 2}
+    - {description: "Café torrado e moído 500g", ncm: "09012100", cfop: "5102", unit: UN, price: {min: "18.00", max: "32.00"}, weight: 2}
+    - {description: "Leite integral 1L", ncm: "04012010", cfop: "5102", unit: UN, price: {min: "4.50", max: "7.50"}, weight: 3}
+    - {description: "Queijo muçarela (kg)", ncm: "04061010", cfop: "5102", unit: KG, price: {min: "39.00", max: "59.00"}, weight: 2}
+    - {description: "Refrigerante 2L", ncm: "22021000", cfop: "5102", unit: UN, price: {min: "8.00", max: "13.00"}, weight: 2}
+purchases:
+  ratio: "0.45"
+  docs_per_month: {min: 8, max: 14}
+  segments:
+    - name: "Moinho de trigo"
+      weight: 3
+      suppliers: 2
+      regimes: [real, presumido]
+      items:
+        - {description: "Farinha de trigo 25kg", ncm: "11010010", unit: SC, price: {min: "95.00", max: "140.00"}}
+        - {description: "Mistura para bolo 5kg", ncm: "19012000", unit: UN, price: {min: "38.00", max: "60.00"}}
+    - name: "Laticínios"
+      weight: 2
+      suppliers: 2
+      regimes: [simples, real]
+      items:
+        - {description: "Leite integral 1L (cx 12)", ncm: "04012010", unit: CX, price: {min: "45.00", max: "70.00"}}
+        - {description: "Queijo muçarela (kg)", ncm: "04061010", unit: KG, price: {min: "28.00", max: "40.00"}}
+        - {description: "Manteiga 5kg", ncm: "04051000", unit: UN, price: {min: "160.00", max: "230.00"}}
+    - name: "Bebidas"
+      weight: 1
+      suppliers: 1
+      regimes: [real]
+      items:
+        - {description: "Refrigerante 2L (fardo 6)", ncm: "22021000", unit: FD, price: {min: "35.00", max: "50.00"}}
+    - name: "Embalagens"
+      weight: 1
+      suppliers: 1
+      regimes: [simples]
+      items:
+        - {description: "Saco de papel para pão (mil)", ncm: "48194000", unit: MIL, price: {min: "55.00", max: "90.00"}}
+errors:
+  rate: "0.05"

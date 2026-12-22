@@ -1,0 +1,10 @@
+# Palavras para compor nomes FICTÍCIOS de empresas. Qualquer semelhança com empresas reais é coincidência.
+company_words: [Aurora, Horizonte, Ipê, Jatobá, Mirante, Alvorada, Cerrado, Litoral, Primavera, Bússola,
+                Ventura, Serrana, Pioneira, Estrela, Girassol, Araucária, Vale Verde, Boa Vista, Caravela, Farol,
+                Nova Era, Solar, Âncora, Cristal, Pitanga, Tucano, Manacá, Baobá, Quintal, Sabiá]
+surnames: [Albuquerque, Barros, Cardoso, Duarte, Esteves, Fonseca, Guimarães, Holanda, Ibiapina, Junqueira,
+           Lacerda, Macedo, Nogueira, Pacheco, Quintana, Rezende, Sampaio, Teixeira, Uchoa, Vasconcelos]
+legal_suffixes: [Ltda, Ltda, Ltda, ME Ltda, S/A, EIRELI]
+street_names: [Rua das Acácias, Avenida Central, Rua do Comércio, Rua Sete, Travessa das Flores, Avenida Brasil,
+               Rua da Matriz, Alameda dos Ipês]
+firm_words: [Contábil, Contabilidade, Assessoria Contábil, Escritório Contábil]

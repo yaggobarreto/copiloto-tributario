@@ -22,4 +22,5 @@ Comandos:
 - Lint e tipos: uv run ruff check . && uv run ruff format --check . && uv run mypy
 - Gerar demo: uv run python scripts/seed_demo.py (Etapa 4+)
 
-Estado atual: Etapa 0 concluída (ver CHANGELOG.md).
+Estado atual: Etapas 0 e 1 concluídas (ver CHANGELOG.md). Próxima: Etapa 2 (tax-engine).
+- Gerar notas sintéticas: uv run python -m synthetic_data generate-portfolio --companies 25 --seed 7 --out ./data/demo

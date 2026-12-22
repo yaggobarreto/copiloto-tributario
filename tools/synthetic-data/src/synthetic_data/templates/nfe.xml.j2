@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DOCUMENTO SINTÉTICO gerado por copiloto-tributario/synthetic-data. Sem valor fiscal. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe{{ d.access_key }}" versao="4.00">
+      <ide>
+        <cUF>{{ d.issuer.location.uf_code }}</cUF>
+        <cNF>{{ "%08d" % d.numeric_code }}</cNF>
+        <natOp>{{ "Venda de mercadoria" }}</natOp>
+        <mod>{{ d.model }}</mod>
+        <serie>{{ d.series }}</serie>
+        <nNF>{{ d.number }}</nNF>
+        <dhEmi>{{ d.issued_at.isoformat() }}</dhEmi>
+        <tpNF>1</tpNF>
+        <idDest>1</idDest>
+        <cMunFG>{{ d.issuer.location.city_ibge_code }}</cMunFG>
+        <tpImp>{{ 4 if d.doc_type == "nfce" else 1 }}</tpImp>
+        <tpEmis>1</tpEmis>
+        <cDV>{{ d.access_key[-1] }}</cDV>
+        <tpAmb>2</tpAmb>
+        <finNFe>1</finNFe>
+        <indFinal>{{ 1 if d.recipient is none else 0 }}</indFinal>
+        <indPres>1</indPres>
+        <procEmi>0</procEmi>
+        <verProc>synthetic-data {{ generator_version }}</verProc>
+      </ide>
+      <emit>
+        <CNPJ>{{ d.issuer.cnpj }}</CNPJ>
+        <xNome>{{ d.issuer.legal_name }}</xNome>
+        <xFant>{{ d.issuer.trade_name }}</xFant>
+        <enderEmit>
+          <xLgr>{{ d.issuer.street }}</xLgr>
+          <nro>{{ d.issuer.street_number }}</nro>
+          <cMun>{{ d.issuer.location.city_ibge_code }}</cMun>
+          <xMun>{{ d.issuer.location.city }}</xMun>
+          <UF>{{ d.issuer.location.state }}</UF>
+          <cPais>1058</cPais>
+        </enderEmit>
+        <CRT>{{ d.issuer.crt }}</CRT>
+      </emit>
+{% if d.recipient %}
+      <dest>
+        <CNPJ>{{ d.recipient.cnpj }}</CNPJ>
+        <xNome>{{ d.recipient.legal_name }}</xNome>
+        <enderDest>
+          <xLgr>{{ d.recipient.street }}</xLgr>
+          <nro>{{ d.recipient.street_number }}</nro>
+          <cMun>{{ d.recipient.location.city_ibge_code }}</cMun>
+          <xMun>{{ d.recipient.location.city }}</xMun>
+          <UF>{{ d.recipient.location.state }}</UF>
+          <cPais>1058</cPais>
+        </enderDest>
+        <indIEDest>9</indIEDest>
+      </dest>
+{% endif %}
+{% for i in d.items %}
+      <det nItem="{{ i.number }}">
+        <prod>
+          <cProd>{{ i.code }}</cProd>
+          <cEAN>SEM GTIN</cEAN>
+          <xProd>{{ i.description }}</xProd>
+          <NCM>{{ i.ncm }}</NCM>
+          <CFOP>{{ i.cfop }}</CFOP>
+          <uCom>{{ i.unit }}</uCom>
+          <qCom>{{ i.quantity | qty }}</qCom>
+          <vUnCom>{{ i.unit_price | money }}</vUnCom>
+          <vProd>{{ i.gross | money }}</vProd>
+          <cEANTrib>SEM GTIN</cEANTrib>
+          <uTrib>{{ i.unit }}</uTrib>
+          <qTrib>{{ i.quantity | qty }}</qTrib>
+          <vUnTrib>{{ i.unit_price | money }}</vUnTrib>
+{% if i.discount %}
+          <vDesc>{{ i.discount | money }}</vDesc>
+{% endif %}
+          <indTot>1</indTot>
+        </prod>
+        <imposto>
+{% if d.has_tax_group %}
+          <IBSCBS>
+            <CST>{{ i.cst }}</CST>
+            <cClassTrib>{{ i.c_class_trib }}</cClassTrib>
+            <gIBSCBS>
+              <vBC>{{ i.base | money }}</vBC>
+              <gIBSUF>
+                <pIBSUF>{{ i.ibs_state_rate | pct }}</pIBSUF>
+{% if i.reduction %}
+                <gRed><pRedAliq>{{ i.reduction | pct }}</pRedAliq><pAliqEfet>{{ i.effective(i.ibs_state_rate) | pct }}</pAliqEfet></gRed>
+{% endif %}
+                <vIBSUF>{{ i.ibs_state_amount | money }}</vIBSUF>
+              </gIBSUF>
+              <gIBSMun>
+                <pIBSMun>{{ i.ibs_city_rate | pct }}</pIBSMun>
+{% if i.reduction %}
+                <gRed><pRedAliq>{{ i.reduction | pct }}</pRedAliq><pAliqEfet>{{ i.effective(i.ibs_city_rate) | pct }}</pAliqEfet></gRed>
+{% endif %}
+                <vIBSMun>{{ i.ibs_city_amount | money }}</vIBSMun>
+              </gIBSMun>
+              <vIBS>{{ i.ibs_amount | money }}</vIBS>
+              <gCBS>
+                <pCBS>{{ i.cbs_rate | pct }}</pCBS>
+{% if i.reduction %}
+                <gRed><pRedAliq>{{ i.reduction | pct }}</pRedAliq><pAliqEfet>{{ i.effective(i.cbs_rate) | pct }}</pAliqEfet></gRed>
+{% endif %}
+                <vCBS>{{ i.cbs_amount | money }}</vCBS>
+              </gCBS>
+            </gIBSCBS>
+          </IBSCBS>
+{% endif %}
+        </imposto>
+      </det>
+{% endfor %}
+      <total>
+        <ICMSTot>
+          <vProd>{{ d.products_total | money }}</vProd>
+          <vDesc>{{ d.discount_total | money }}</vDesc>
+          <vNF>{{ d.total | money }}</vNF>
+        </ICMSTot>
+{% if d.has_tax_group %}
+        <IBSCBSTot>
+          <vBCIBSCBS>{{ d.base_total | money }}</vBCIBSCBS>
+          <gIBS>
+            <gIBSUF><vIBSUF>{{ d.ibs_state_total | money }}</vIBSUF></gIBSUF>
+            <gIBSMun><vIBSMun>{{ d.ibs_city_total | money }}</vIBSMun></gIBSMun>
+            <vIBS>{{ d.ibs_total | money }}</vIBS>
+          </gIBS>
+          <gCBS><vCBS>{{ d.cbs_total | money }}</vCBS></gCBS>
+        </IBSCBSTot>
+{% endif %}
+      </total>
+      <transp><modFrete>9</modFrete></transp>
+      <pag><detPag><tPag>{{ "01" if d.doc_type == "nfce" else "15" }}</tPag><vPag>{{ d.total | money }}</vPag></detPag></pag>
+      <infAdic><infCpl>DOCUMENTO SINTETICO PARA TESTES - SEM VALOR FISCAL</infCpl></infAdic>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>2</tpAmb>
+      <chNFe>{{ d.access_key }}</chNFe>
+      <dhRecbto>{{ d.issued_at.isoformat() }}</dhRecbto>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e (sintetico)</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>
