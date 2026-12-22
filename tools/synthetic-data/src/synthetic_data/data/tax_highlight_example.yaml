@@ -1,27 +1,13 @@
-# Alíquotas usadas apenas para DESTACAR CBS/IBS nas notas sintéticas.
-# TODOS OS VALORES SÃO EXEMPLO. Não representam a legislação.
-# Devem ficar coerentes com o seed do tax-engine (packages/tax-engine/.../seeds/example_2027.yaml);
-# na Etapa 2 o gerador passa a ler as regras do próprio motor.
-version: "2027.01.0-example"
+# Destaque de CBS/IBS nas notas sintéticas.
+# As alíquotas, reduções e isenções vêm do seed do tax-engine abaixo (valores EXEMPLO),
+# calculadas pelo próprio motor: fonte única de regras.
+rule_set_seed: example_2027
 note: "Valores fictícios para desenvolvimento. NÃO usar em produção."
-
-rates:
-  - valid_from: 2026-01-01   # fase de testes (EXEMPLO)
-    cbs: "0.0090"
-    ibs_state: "0.0010"
-    ibs_city: "0.0000"
-  - valid_from: 2027-01-01   # EXEMPLO
-    cbs: "0.0880"
-    ibs_state: "0.0010"
-    ibs_city: "0.0000"
-
-# Percentual de redução por cClassTrib (códigos ILUSTRATIVOS, não oficiais).
-reductions:
-  "200000": "0.60"           # EXEMPLO: redução de 60% (ex.: serviços de saúde)
 
 cst_by_c_class_trib:
   "000001": "000"            # tributação integral
-  "200000": "200"            # alíquota reduzida (EXEMPLO)
+  "200000": "200"            # alíquota reduzida (código ILUSTRATIVO)
+  "400000": "400"            # isenção (código ILUSTRATIVO)
 
-# Quanto somar à alíquota de CBS no erro intencional "divergent_rate".
+# Quanto somar à alíquota de CBS no erro intencional "divergent_rate" (EXEMPLO).
 divergent_rate_delta: "0.0050"

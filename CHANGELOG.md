@@ -4,6 +4,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 2 — Motor de regras (`packages/tax-engine` 0.1.0)
+- Schema de regras e conjuntos versionados (status draft/published/retired), carregamento YAML,
+  seeds empacotados, repositórios em memória e por pasta. Parâmetros `float` são recusados.
+- Resolver por vigência, critérios, especificidade, prioridade e data (SPEC §8.4), com
+  `MissingRuleError` para regra obrigatória ausente.
+- `Engine.calculate_item`, `compare_regimes` (simples_padrao × simples_hibrido × regular, créditos
+  por regime do fornecedor, crédito transferido a clientes B2B, fatores),
+  `price_for_target_margin` e `margin_at_price` (modo por_fora/por_dentro definido por regra).
+- Todo resultado traz `engine_version`, `rule_set_version`, `trace` e `warnings`.
+- Seed `example_2027` (EXEMPLO) com fase de testes 2026, redução, isenção, Simples, crédito,
+  arredondamento e modo de preço. Catálogo em `docs/rules/engine-rules.md`.
+- 114 testes (unitários, de propriedade com hypothesis e 12 casos golden); cobertura 99,86%;
+  `mypy --strict` limpo; instalável isoladamente.
+- O gerador sintético passou a destacar CBS/IBS usando o próprio motor (fonte única de regras).
+- Identidade visual Immanu'AI registrada em `docs/brand/`.
+
 ### Etapa 1 — Gerador de dados sintéticos
 - `tools/synthetic-data` (membro do workspace): CLI `python -m synthetic_data` com `generate`,
   `generate-portfolio` e `list-profiles`; determinístico por `--seed`.

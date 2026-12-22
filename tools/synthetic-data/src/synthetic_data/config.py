@@ -1,6 +1,5 @@
 """Modelos e carregamento de perfis setoriais e dados de apoio (YAML)."""
 
-from datetime import date
 from decimal import Decimal
 from functools import cache
 from importlib.resources import files
@@ -121,28 +120,17 @@ class Profile(_Model):
     errors: ErrorsConfig = Field(default_factory=ErrorsConfig)
 
 
-class RatePeriod(_Model):
-    valid_from: date
-    cbs: Decimal
-    ibs_state: Decimal
-    ibs_city: Decimal
-
-
 class TaxHighlightConfig(_Model):
-    """Alíquotas usadas para DESTACAR CBS/IBS nas notas sintéticas. Valores de EXEMPLO."""
+    """Como destacar CBS/IBS nas notas sintéticas.
 
-    version: str
+    Alíquotas, reduções e isenções vêm do tax-engine (seed `rule_set_seed`); aqui ficam só
+    o mapeamento cClassTrib -> CST e o desvio usado no erro intencional "divergent_rate".
+    """
+
+    rule_set_seed: str
     note: str
-    rates: list[RatePeriod] = Field(min_length=1)
-    reductions: dict[str, Decimal] = Field(default_factory=dict)
     cst_by_c_class_trib: dict[str, str] = Field(default_factory=dict)
     divergent_rate_delta: Decimal
-
-    def rates_for(self, on: date) -> RatePeriod:
-        candidates = [r for r in self.rates if r.valid_from <= on]
-        if not candidates:
-            raise ValueError(f"sem alíquota de exemplo para {on.isoformat()}")
-        return max(candidates, key=lambda r: r.valid_from)
 
 
 class Location(_Model):

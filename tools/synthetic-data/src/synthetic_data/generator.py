@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from functools import cache
 from typing import Literal
 
 from synthetic_data.config import (
@@ -29,6 +30,7 @@ from synthetic_data.config import (
 )
 from synthetic_data.identifiers import build_access_key, generate_cnpj
 from synthetic_data.money import q2, q4, random_amount, random_factor
+from tax_engine import Engine, ItemTaxResult, OperationItem, RuleSet, TaxContext
 
 GENERATOR_VERSION = "0.1.0"
 BRT = timezone(timedelta(hours=-3))
@@ -142,7 +144,18 @@ class Item:
     def effective(self, rate: Decimal) -> Decimal:
         return rate * (1 - self.reduction)
 
+    def set_taxes(self, result: ItemTaxResult) -> None:
+        """Copia o resultado do tax-engine (fonte única das regras)."""
+        self.reduction = result.reduction_pct
+        self.cbs_rate = result.cbs_rate
+        self.ibs_state_rate = result.ibs_state_rate
+        self.ibs_city_rate = result.ibs_city_rate
+        self.cbs_amount = result.cbs_amount
+        self.ibs_state_amount = result.ibs_state_amount
+        self.ibs_city_amount = result.ibs_city_amount
+
     def apply_taxes(self, cbs: Decimal, ibs_state: Decimal, ibs_city: Decimal) -> None:
+        """Recalcula com alíquotas arbitrárias (usado apenas no erro "divergent_rate")."""
         self.cbs_rate, self.ibs_state_rate, self.ibs_city_rate = cbs, ibs_state, ibs_city
         self.cbs_amount = q2(self.base * self.effective(cbs))
         self.ibs_state_amount = q2(self.base * self.effective(ibs_state))
@@ -223,6 +236,11 @@ class Portfolio:
     datasets: list[CompanyDataset] = field(default_factory=list)
 
 
+@cache
+def _engine(seed: str) -> Engine:
+    return Engine(RuleSet.from_seed(seed))
+
+
 def _chance(rng: random.Random, probability: Decimal) -> bool:
     return Decimal(rng.randrange(10_000)) < probability * 10_000
 
@@ -281,6 +299,7 @@ class CompanyGenerator:
         self.profile, self.rng, self.start, self.months = profile, rng, start, months
         self.error_rate = profile.errors.rate if error_rate is None else error_rate
         self.tax = tax or load_tax_highlight()
+        self.engine = _engine(self.tax.rule_set_seed)
         self.locations = locations or load_locations()
         self.parties = _PartyFactory(rng, names or load_names(), used_cnpjs or set())
         self._counters: dict[tuple[str, str], int] = {}
@@ -335,7 +354,6 @@ class CompanyGenerator:
             discount=discount,
             c_class_trib=entry.c_class_trib,
             cst=self.tax.cst_by_c_class_trib.get(entry.c_class_trib, "000"),
-            reduction=self.tax.reductions.get(entry.c_class_trib, Decimal(0)),
         )
 
     def _pick_items(
@@ -389,9 +407,18 @@ class CompanyGenerator:
             period=ym,
             items=items,
         )
-        rates = self.tax.rates_for(doc.issued_at.date())
+        on = doc.issued_at.date()
+        context = TaxContext(regime=issuer.regime, state=issuer.location.state)
         for item in items:
-            item.apply_taxes(rates.cbs, rates.ibs_state, rates.ibs_city)
+            operation = OperationItem(
+                description=item.description,
+                ncm=item.ncm,
+                nbs=item.nbs,
+                c_class_trib=item.c_class_trib,
+                gross_amount=item.gross,
+                discount_amount=item.discount,
+            )
+            item.set_taxes(self.engine.calculate_item(operation, on, context=context))
         return doc
 
     def _number(self, doc: Document) -> None:

@@ -1,0 +1,86 @@
+# Casos golden contra o seed example_2027 (valores EXEMPLO).
+# Valores esperados calculados à mão a partir das fórmulas da SPEC §8.6:
+#   2027: CBS 8,80% | IBS UF 0,10% | IBS município 0% | redução 200000 = 60% | 400000 isento
+#   2026: CBS 0,90% | IBS UF 0,10%
+# Simples (padrão) comércio: CBS 2,50% e IBS 0,05% da receita; crédito de fornecedor do Simples 30%.
+rule_set: example_2027
+
+item:
+  - name: tributacao_integral
+    date: 2027-03-10
+    input: {gross_amount: "1000.00"}
+    expected: {base: "1000.00", cbs_amount: "88.00", ibs_state_amount: "1.00", ibs_city_amount: "0.00", total_tax: "89.00"}
+  - name: com_desconto
+    date: 2027-03-10
+    input: {gross_amount: "1234.56", discount_amount: "34.56"}
+    expected: {base: "1200.00", cbs_amount: "105.60", ibs_state_amount: "1.20", total_tax: "106.80"}
+  - name: reducao_60
+    date: 2027-03-10
+    input: {gross_amount: "500.00", c_class_trib: "200000"}
+    # 500 × 0,088 × 0,4 = 17,60 ; 500 × 0,001 × 0,4 = 0,20
+    expected: {reduction_pct: "0.60", cbs_amount: "17.60", ibs_state_amount: "0.20", total_tax: "17.80"}
+  - name: reducao_60_com_arredondamento
+    date: 2027-03-10
+    input: {gross_amount: "333.33", c_class_trib: "200000"}
+    # 333,33 × 0,0352 = 11,733216 -> 11,73 ; 333,33 × 0,0004 = 0,133332 -> 0,13
+    expected: {cbs_amount: "11.73", ibs_state_amount: "0.13", total_tax: "11.86"}
+  - name: isento
+    date: 2027-03-10
+    input: {gross_amount: "999.99", c_class_trib: "400000"}
+    expected: {exempt: true, cbs_amount: "0.00", ibs_amount: "0.00", total_tax: "0.00"}
+  - name: fase_de_testes_2026
+    date: 2026-06-01
+    input: {gross_amount: "1000.00"}
+    expected: {cbs_rate: "0.0090", cbs_amount: "9.00", ibs_state_amount: "1.00", total_tax: "10.00"}
+  - name: meio_centavo_half_even_para_baixo
+    date: 2027-03-10
+    input: {gross_amount: "5.00"}
+    # IBS 5,00 × 0,001 = 0,005 -> 0,00 (ROUND_HALF_EVEN) ; CBS 0,44
+    expected: {cbs_amount: "0.44", ibs_state_amount: "0.00"}
+  - name: meio_centavo_half_even_para_cima
+    date: 2027-03-10
+    input: {gross_amount: "15.00"}
+    # IBS 15,00 × 0,001 = 0,015 -> 0,02 ; CBS 1,32
+    expected: {cbs_amount: "1.32", ibs_state_amount: "0.02"}
+
+pricing:
+  - name: preco_por_fora
+    mode: price_for_target_margin
+    input: {reference_date: 2027-03-10, unit_cost: "100.00", variable_expenses_pct: "0.10", target_margin_pct: "0.20"}
+    # 100 / 0,7 = 142,857142... ; × 1,089 = 155,571428... ; margem 142,857 - 100 - 14,2857 = 28,5714
+    expected: {effective_tax_rate: "0.089", price_without_tax: "142.86", final_price: "155.57", tax_amount: "12.71", margin_amount: "28.57", margin_pct: "0.2"}
+  - name: margem_a_preco
+    mode: margin_at_price
+    input: {reference_date: 2027-03-10, unit_cost: "80.00", variable_expenses_pct: "0.05", price: "108.90"}
+    # 108,90 / 1,089 = 100,00 ; margem = 100 - 80 - 5 = 15
+    expected: {price_without_tax: "100.00", margin_amount: "15.00", margin_pct: "0.15", tax_amount: "8.90"}
+  - name: preco_com_reducao_e_credito
+    mode: price_for_target_margin
+    input: {reference_date: 2027-03-10, unit_cost: "60.00", unit_credits: "10.00", target_margin_pct: "0.50", c_class_trib: "200000"}
+    # custo líquido 50 ; 50 / 0,5 = 100 ; t = 0,089 × 0,4 = 0,0356 ; final 103,56
+    expected: {net_cost: "50.00", effective_tax_rate: "0.0356", price_without_tax: "100.00", final_price: "103.56", tax_amount: "3.56"}
+
+regime:
+  - name: simples_comercio_misto
+    profile: {regime: simples, state: SP, sector_profile: comercio}
+    period: {start: 2027-02-01, end: 2027-02-28}
+    sales:
+      - {gross_amount: "10000.00", issue_date: 2027-02-10}
+      - {gross_amount: "5000.00", issue_date: 2027-02-20, counterparty_is_business: true}
+    purchases:
+      - {gross_amount: "4000.00", issue_date: 2027-02-05, counterparty_regime: regular}
+      - {gross_amount: "2000.00", issue_date: 2027-02-06, counterparty_regime: simples_padrao}
+    expected:
+      lowest_burden: simples_padrao
+      most_competitive: simples_hibrido
+      scenarios:
+        simples_padrao:
+          {revenue: "15000.00", debit_cbs: "375.00", debit_ibs: "7.50", credit_cbs: "0", net_total: "382.50",
+           effective_rate: "0.0255", b2b_credit_transferred: "127.50", b2b_credit_rate: "0.0255"}
+        simples_hibrido:
+          # crédito: 4000 × 0,088 = 352 + 2000 × 0,088 × 0,3 = 52,80 -> 404,80 ; IBS 4,00 + 0,60
+          {debit_cbs: "1320.00", debit_ibs: "15.00", credit_cbs: "404.80", credit_ibs: "4.60",
+           net_cbs: "915.20", net_ibs: "10.40", net_total: "925.60", effective_rate: "0.061707",
+           b2b_credit_transferred: "445.00", b2b_credit_rate: "0.089"}
+        regular: {net_total: "925.60"}
+      factors: {b2b_revenue_share: "0.333333", purchases_to_revenue: "0.4", simples_supplier_share: "0.333333"}

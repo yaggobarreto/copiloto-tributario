@@ -1,0 +1,73 @@
+# CONJUNTO DE EXEMPLO PARA DESENVOLVIMENTO. TODOS OS VALORES SÃO FICTÍCIOS. NÃO USAR EM PRODUÇÃO.
+# Substituir pelos valores oficiais conforme a LC 214/2025 e a regulamentação vigente,
+# publicando um NOVO conjunto (conjuntos publicados nunca são editados).
+rule_set:
+  version: "2027.01.0-example"
+  description: "Conjunto de EXEMPLO para desenvolvimento. NÃO usar em produção."
+  status: published
+  source_notes: "Valores fictícios. Substituir conforme LC 214/2025 e regulamentação vigente."
+
+rules:
+  # --- Alíquotas padrão -------------------------------------------------------
+  - code: CBS_STANDARD_RATE          # fase de testes 2026 (EXEMPLO)
+    kind: rate
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    parameters: { rate: "0.0090" }
+  - code: CBS_STANDARD_RATE          # EXEMPLO
+    kind: rate
+    valid_from: 2027-01-01
+    parameters: { rate: "0.0880" }
+  - code: IBS_STATE_RATE             # EXEMPLO
+    kind: rate
+    valid_from: 2026-01-01
+    parameters: { rate: "0.0010" }
+  - code: IBS_CITY_RATE              # EXEMPLO
+    kind: rate
+    valid_from: 2026-01-01
+    parameters: { rate: "0.0000" }
+
+  # --- Reduções e isenções (cClassTrib ILUSTRATIVOS) ----------------------------
+  - code: REDUCED_RATE_60
+    kind: reduction
+    valid_from: 2026-01-01
+    criteria: { c_class_trib: ["200000"] }
+    parameters: { reduction_pct: "0.60" }   # EXEMPLO
+  - code: EXEMPTION_EXAMPLE
+    kind: exemption
+    valid_from: 2026-01-01
+    criteria: { c_class_trib: ["400000"] }
+    parameters: { reason: "Isenção ilustrativa" }
+
+  # --- Simples Nacional: parcela de CBS/IBS dentro do DAS, sobre a receita -------
+  - code: SIMPLES_CBS_IBS_RATE
+    kind: regime_param
+    valid_from: 2027-01-01
+    criteria: { regimes: [simples] }
+    parameters: { cbs_rate: "0.0250", ibs_rate: "0.0005" }   # EXEMPLO
+  - code: SIMPLES_CBS_IBS_RATE
+    kind: regime_param
+    valid_from: 2027-01-01
+    criteria: { regimes: [simples], sector_profiles: [servicos] }
+    parameters: { cbs_rate: "0.0350", ibs_rate: "0.0005" }   # EXEMPLO
+
+  # --- Política de crédito nas compras (regimes = opção de CBS/IBS do fornecedor) -
+  - code: PURCHASE_CREDIT
+    kind: credit_policy
+    valid_from: 2026-01-01
+    parameters: { credit_pct: "1.00" }
+  - code: PURCHASE_CREDIT
+    kind: credit_policy
+    valid_from: 2026-01-01
+    criteria: { regimes: [simples_padrao] }
+    parameters: { credit_pct: "0.30" }   # EXEMPLO: crédito menor de fornecedor do Simples
+
+  # --- Parâmetros de cálculo ------------------------------------------------------
+  - code: ROUNDING
+    kind: regime_param
+    valid_from: 2026-01-01
+    parameters: { mode: ROUND_HALF_EVEN, places: "2" }
+  - code: PRICING_TAX_MODE
+    kind: regime_param
+    valid_from: 2026-01-01
+    parameters: { mode: por_fora }

@@ -57,7 +57,8 @@ O `manifest.json` registra o erro e a validação que deve detectá-lo:
 
 ## Alíquotas e códigos
 
-Alíquotas, reduções e `cClassTrib` do gerador estão em
-`tools/synthetic-data/src/synthetic_data/data/tax_highlight_example.yaml` e são **EXEMPLO**.
+Alíquotas, reduções e isenções são calculadas pelo **tax-engine** com o seed `example_2027`
+(EXEMPLO). Em `tools/synthetic-data/src/synthetic_data/data/tax_highlight_example.yaml` ficam só
+o mapeamento cClassTrib → CST e o desvio do erro `divergent_rate`.
 O código `200000` (redução de 60%) é ilustrativo. Códigos NBS dos perfis também são ilustrativos;
 os NCMs são reais (classificação pública).

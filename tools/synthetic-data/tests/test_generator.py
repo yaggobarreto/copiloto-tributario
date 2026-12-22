@@ -11,6 +11,7 @@ from synthetic_data.config import available_profiles, load_profile
 from synthetic_data.generator import YearMonth, generate_company, generate_portfolio
 from synthetic_data.identifiers import is_valid_access_key, is_valid_cnpj
 from synthetic_data.output import render_document
+from tax_engine import Engine, OperationItem, RuleSet
 
 NFE_NS = {"n": "http://www.portalfiscal.inf.br/nfe"}
 START = YearMonth(2027, 1)
@@ -202,3 +203,25 @@ def test_error_injection_matches_manifest(tmp_path: Path) -> None:
         elif kind == "out_of_period":
             dh = root.findtext(".//{*}dhEmi") or ""
             assert not ("2027-01" <= dh[:7] <= "2027-03")
+
+
+def test_highlighted_taxes_match_engine() -> None:
+    """Notas sem erro intencional destacam exatamente o que o tax-engine calcula."""
+    engine = Engine(RuleSet.from_seed("example_2027"))
+    ds = generate_company(
+        "clinica_odontologica", seed=21, start=START, months=1, error_rate=Decimal(0)
+    )
+    for doc in ds.documents:
+        for item in doc.items:
+            expected = engine.calculate_item(
+                OperationItem(
+                    ncm=item.ncm,
+                    nbs=item.nbs,
+                    c_class_trib=item.c_class_trib,
+                    gross_amount=item.gross,
+                    discount_amount=item.discount,
+                ),
+                doc.issued_at.date(),
+            )
+            assert item.cbs_amount == expected.cbs_amount
+            assert item.ibs_amount == expected.ibs_amount
