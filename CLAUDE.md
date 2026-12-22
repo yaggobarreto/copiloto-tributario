@@ -1,0 +1,25 @@
+# Copiloto Tributário — instruções para o agente
+
+Especificação completa: docs/SPEC.md (leia antes de qualquer tarefa).
+
+Regras inegociáveis:
+1. O LLM nunca calcula imposto. Cálculos só no packages/tax-engine.
+2. Nenhuma alíquota fixa no código: regras são dados versionados com vigência.
+3. Decimal sempre; float proibido em valores monetários.
+4. Toda tabela de negócio tem company_id e RLS. Nunca desativar.
+5. Somente dados sintéticos no repositório, testes e demo.
+6. Toda simulação grava input, output, rule_set_version e engine_version.
+7. Siga o roteiro em docs/SPEC.md §20, uma etapa por vez, cumprindo os critérios de aceite.
+8. Código em inglês; textos de interface em português do Brasil.
+9. Antes de desviar da especificação, explique e registre um ADR (docs/adr/).
+
+Ferramentas: workspace uv (ADR-010). Python 3.12.
+
+Comandos:
+- Instalar: uv sync --all-packages
+- Subir ambiente: docker compose up -d
+- Testes: uv run pytest
+- Lint e tipos: uv run ruff check . && uv run ruff format --check . && uv run mypy
+- Gerar demo: uv run python scripts/seed_demo.py (Etapa 4+)
+
+Estado atual: Etapa 0 concluída (ver CHANGELOG.md).

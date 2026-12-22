@@ -1,0 +1,36 @@
+# Segredos
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node
+node_modules/
+apps/web/dist/
+
+# Dados gerados (sintéticos) e storage local
+/data/
+/storage/
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

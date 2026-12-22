@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: copiloto
+          POSTGRES_USER: owner
+          POSTGRES_PASSWORD: owner_ci_password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U owner -d copiloto"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Instalar dependências
+        run: uv sync --all-packages --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Formatação
+        run: uv run ruff format --check .
+      - name: Tipos
+        run: uv run mypy
+      - name: Testes tax-engine (cobertura >= 90%)
+        run: uv run pytest packages/tax-engine/tests --cov=tax_engine --cov-fail-under=90
+      - name: Testes API
+        run: uv run pytest apps/api/tests
