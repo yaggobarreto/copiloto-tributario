@@ -12,3 +12,4 @@
 | [ADR-008](008-infra-custo-zero.md) | Infraestrutura de custo zero no MVP |
 | [ADR-009](009-dados-sinteticos.md) | Dados sintéticos em desenvolvimento e demo |
 | [ADR-010](010-workspace-uv.md) | Workspace uv para o monorepo Python |
+| [ADR-011](011-extensoes-do-esquema.md) | Extensões do esquema de dados e decisões de multi-tenancy |

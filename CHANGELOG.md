@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 3 — Banco, autenticação e multi-tenancy
+- Migração Alembic `0001` com o esquema da SPEC §7.2 (+ extensões do ADR-011), índices, RLS
+  (`ENABLE` + `FORCE`) em todas as tabelas de negócio e permissões do usuário `app_user`.
+- Contexto de RLS por requisição (`app.user_id`, `app.firm_ids`, `app.company_ids`) calculado a
+  partir dos vínculos; empresa fora do escopo responde 404.
+- Autenticação: Argon2id, JWT de 15 min, refresh rotativo com detecção de reuso, logout, bloqueio
+  progressivo, limite por IP, auditoria de login.
+- Endpoints `/auth/*`, `/me`, `/firms/{id}`, `/firms/{id}/branding`, `/firms/{id}/companies`
+  (busca, filtro por risco, cursor), `/companies/{id}`; semáforo de risco; erros padronizados;
+  cabeçalhos de segurança; logs estruturados com CNPJ mascarado.
+- Testes de isolamento (SPEC §19.2) pela API e direto no SQL com o usuário da aplicação.
+
 ### Etapa 2 — Motor de regras (`packages/tax-engine` 0.1.0)
 - Schema de regras e conjuntos versionados (status draft/published/retired), carregamento YAML,
   seeds empacotados, repositórios em memória e por pasta. Parâmetros `float` são recusados.

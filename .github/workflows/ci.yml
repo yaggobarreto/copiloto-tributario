@@ -19,13 +19,18 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U owner -d copiloto"
           --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DB_ADMIN_URL: postgresql+psycopg://owner:owner_ci_password@localhost:5432/postgres
+      REQUIRE_DB: "1"
     steps:
       - uses: actions/checkout@v4
+      - name: Dependências de sistema (WeasyPrint)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
       - name: Instalar dependências
-        run: uv sync --all-packages --locked
+        run: uv sync --all-packages --all-extras --locked
       - name: Lint
         run: uv run ruff check .
       - name: Formatação
@@ -34,5 +39,7 @@ jobs:
         run: uv run mypy
       - name: Testes tax-engine (cobertura >= 90%)
         run: uv run pytest packages/tax-engine/tests --cov=tax_engine --cov-fail-under=90
-      - name: Testes API
-        run: uv run pytest apps/api/tests
+      - name: Testes do gerador sintético
+        run: uv run pytest tools/synthetic-data/tests
+      - name: Testes API (cobertura >= 75%)
+        run: uv run pytest apps/api/tests --cov=app --cov-fail-under=75

@@ -6,10 +6,10 @@ from decimal import Decimal
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from tests_helpers import rule_set_with_rates
 
 from tax_engine import Engine, OperationItem, PricingInput, RuleSet
 from tax_engine.money import ZERO
+from tests_helpers import rule_set_with_rates
 
 ON = date(2027, 6, 1)
 ENGINE = Engine(RuleSet.from_seed("example_2027"))
