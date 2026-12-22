@@ -12,7 +12,11 @@ from typing import Any
 from app.config import get_settings
 
 TASKS: dict[str, Callable[..., Any]] = {}
-TASK_MODULES = ("app.modules.ingestion.service", "app.modules.simulation.service")
+TASK_MODULES = (
+    "app.modules.ingestion.service",
+    "app.modules.simulation.service",
+    "app.modules.reports.service",
+)
 
 
 def task(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:

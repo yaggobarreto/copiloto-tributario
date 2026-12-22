@@ -24,7 +24,7 @@ from app.db.models import (
 from app.db.session import scoped_session
 from app.modules import audit
 from app.modules.rules import get_engine
-from app.modules.simulation.schemas import PricingRequest, RegimeRequest
+from app.modules.simulation.schemas import PricingRequest, ProductOut, RegimeRequest
 from app.modules.validation.risk import current_scenario, variation_from_output
 from app.workers.queue import task
 from tax_engine import (
@@ -217,6 +217,39 @@ def run_pricing(
     output["product_ref"] = req.product_ref
     input_ = {**req.model_dump(mode="json"), "profile": profile_of(company).model_dump(mode="json")}
     return _store(db, company, "pricing", input_, output, engine, user_id, ip)
+
+
+def top_products(db: Session, company_id: uuid.UUID, limit: int) -> list[ProductOut]:
+    """Produtos e serviços vendidos com maior receita, agrupados por descrição, NCM e NBS."""
+    revenue = func.sum(FiscalDocumentItem.gross_amount - FiscalDocumentItem.discount_amount)
+    quantity = func.sum(FiscalDocumentItem.quantity)
+    rows = db.execute(
+        select(
+            FiscalDocumentItem.description,
+            FiscalDocumentItem.ncm,
+            FiscalDocumentItem.nbs,
+            func.max(FiscalDocumentItem.c_class_trib),
+            quantity,
+            revenue,
+        )
+        .join(FiscalDocument, FiscalDocument.id == FiscalDocumentItem.document_id)
+        .where(FiscalDocument.company_id == company_id, FiscalDocument.direction == "outbound")
+        .group_by(FiscalDocumentItem.description, FiscalDocumentItem.ncm, FiscalDocumentItem.nbs)
+        .order_by(revenue.desc())
+        .limit(limit)
+    ).all()
+    return [
+        ProductOut(
+            description=d,
+            ncm=ncm,
+            nbs=nbs,
+            c_class_trib=cct,
+            quantity=q,
+            revenue=r,
+            average_unit_price=(r / q).quantize(Decimal("0.01")) if q else Decimal(0),
+        )
+        for d, ncm, nbs, cct, q, r in rows
+    ]
 
 
 def summary_of(sim: Simulation) -> dict[str, Any]:

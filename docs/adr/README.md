@@ -16,3 +16,4 @@
 | [ADR-012](012-ingestao-e-validacao.md) | Decisões de ingestão e validação |
 | [ADR-013](013-simulacoes-e-ia.md) | Simulações e explicação por IA |
 | [ADR-014](014-frontend.md) | Frontend web |
+| [ADR-015](015-relatorios-e-deploy.md) | Relatórios PDF e deploy |

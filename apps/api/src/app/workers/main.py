@@ -17,6 +17,19 @@ _load_tasks()
 configure_logging(get_settings().log_json)
 
 
+def _init_sentry() -> None:
+    settings = get_settings()
+    if settings.sentry_dsn:
+        import sentry_sdk
+
+        sentry_sdk.init(
+            dsn=settings.sentry_dsn, environment=settings.app_env, traces_sample_rate=0.0
+        )
+
+
+_init_sentry()
+
+
 def _wrap(name: str, fn: Callable[..., Any]) -> Callable[..., Coroutine[Any, Any, Any]]:
     async def run(_ctx: dict[str, Any], **kwargs: Any) -> Any:
         return await asyncio.to_thread(fn, **kwargs)

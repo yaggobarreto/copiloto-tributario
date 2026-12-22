@@ -16,6 +16,7 @@ Todos os dados são SINTÉTICOS.
 """
 
 import argparse
+import base64
 import sys
 import time
 import uuid
@@ -42,6 +43,15 @@ from synthetic_data.generator import CompanyDataset, YearMonth, generate_portfol
 from synthetic_data.output import render_document  # noqa: E402
 
 DEMO_FIRM_NAME_SUFFIX = " (DEMO)"
+# Logotipo fictício do escritório de demonstração (montanhas e sol), sem relação com marcas reais.
+DEMO_LOGO_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="72" viewBox="0 0 240 72">'
+    '<rect width="72" height="72" rx="14" fill="#111111"/>'
+    '<circle cx="50" cy="22" r="8" fill="#FFFFFF"/>'
+    '<path d="M8 60 L28 30 L40 46 L48 36 L64 60 Z" fill="#FFFFFF"/>'
+    '<text x="86" y="46" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" '
+    'font-weight="700" fill="#111111">Mirante</text></svg>'
+)
 OWNER_EMAIL = "empresario@copiloto.dev"
 SEED = 7
 COMPANIES = 25
@@ -180,6 +190,8 @@ def main() -> int:
             cnpj=portfolio.firm.cnpj,
             branding={
                 "primary_color": "#FFC20E",
+                "logo_url": "data:image/svg+xml;base64,"
+                + base64.b64encode(DEMO_LOGO_SVG.encode()).decode(),
                 "report_footer": "Escritório fictício para demonstração. Dados sintéticos.",
             },
             plan="demo",

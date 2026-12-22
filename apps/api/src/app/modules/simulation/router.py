@@ -13,7 +13,6 @@ from app.core.errors import AppError, not_found
 from app.core.pagination import clamp_limit
 from app.db.models import (
     FiscalDocument,
-    FiscalDocumentItem,
     PortfolioRun,
     Simulation,
     ValidationIssue,
@@ -127,39 +126,7 @@ def list_portfolio_runs(firm_id: uuid.UUID, t: TenantDep, limit: int = 5) -> lis
 def list_products(company_id: uuid.UUID, t: TenantDep, limit: int = 20) -> list[ProductOut]:
     """Produtos e serviços mais vendidos (base para a simulação de preço)."""
     t.company(company_id)
-    revenue = func.sum(FiscalDocumentItem.gross_amount - FiscalDocumentItem.discount_amount)
-    quantity = func.sum(FiscalDocumentItem.quantity)
-    rows = t.db.execute(
-        select(
-            FiscalDocumentItem.description,
-            FiscalDocumentItem.ncm,
-            FiscalDocumentItem.nbs,
-            func.max(FiscalDocumentItem.c_class_trib),
-            quantity,
-            revenue,
-        )
-        .join(FiscalDocument, FiscalDocument.id == FiscalDocumentItem.document_id)
-        .where(FiscalDocument.company_id == company_id, FiscalDocument.direction == "outbound")
-        .group_by(
-            FiscalDocumentItem.description,
-            FiscalDocumentItem.ncm,
-            FiscalDocumentItem.nbs,
-        )
-        .order_by(revenue.desc())
-        .limit(clamp_limit(limit))
-    ).all()
-    return [
-        ProductOut(
-            description=d,
-            ncm=ncm,
-            nbs=nbs,
-            c_class_trib=cct,
-            quantity=q,
-            revenue=r,
-            average_unit_price=(r / q).quantize(Decimal("0.01")) if q else Decimal(0),
-        )
-        for d, ncm, nbs, cct, q, r in rows
-    ]
+    return service.top_products(t.db, company_id, clamp_limit(limit))
 
 
 @router.get("/companies/{company_id}/overview", response_model=CompanyOverview)

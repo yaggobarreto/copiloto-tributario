@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.stack.example
 *.pfx
 *.p12
 *.pem
@@ -34,3 +35,6 @@ apps/web/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Backups locais
+/backups/

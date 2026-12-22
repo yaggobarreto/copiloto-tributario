@@ -1,8 +1,11 @@
 /**
  * Teste de fumaça do fluxo da demo (SPEC Etapa 6):
- * login → carteira → empresa → upload → simulação → explicação → preço → inconsistências.
+ * login → carteira → empresa → upload → simulação → explicação → preço → inconsistências →
+ * relatório PDF.
  *
  * Uso: BASE_URL=http://localhost:5173 UPLOAD_FILE=<xml ou zip da empresa> node e2e/smoke.mjs
+ * Pilha Docker: BASE_URL=http://localhost:8088. Sem as bibliotecas do WeasyPrint (Windows sem
+ * Docker), use PDF_OPTIONAL=1 para aceitar a falha na geração do PDF.
  * Usa o Chrome/Edge instalado (CHROME_PATH) via playwright-core; salva capturas em SHOTS_DIR.
  */
 import { existsSync, mkdirSync } from "node:fs";
@@ -93,6 +96,31 @@ try {
   }
   step("inconsistências");
   await shot("06-inconsistencias");
+
+  await page.getByRole("link", { name: "Relatórios" }).click();
+  await page.getByRole("button", { name: "Gerar relatório" }).waitFor();
+  await page.waitForLoadState("networkidle");
+  const rows = page.locator("tbody tr");
+  const before = await rows.count();
+  await page.getByRole("button", { name: "Gerar relatório" }).click();
+  await page.waitForFunction((n) => document.querySelectorAll("tbody tr").length > n, before);
+  const status = rows.first().getByText(/^(Pronto|Falhou)$/);
+  await status.waitFor({ timeout: 90_000 });
+  if ((await status.innerText()) === "Pronto") {
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      rows.first().getByRole("button", { name: "Baixar PDF" }).click(),
+    ]);
+    const name = download.suggestedFilename();
+    if (!name.endsWith(".pdf")) throw new Error(`download inesperado: ${name}`);
+    await download.saveAs(join(SHOTS, name));
+    step(`relatório PDF (${name})`);
+  } else if (process.env.PDF_OPTIONAL) {
+    step("relatório PDF (falhou; aceito com PDF_OPTIONAL)");
+  } else {
+    throw new Error("geração do relatório PDF falhou");
+  }
+  await shot("08-relatorios");
 
   await page.getByRole("link", { name: "Configurações" }).click();
   await page.getByText("Versão ativa").waitFor();

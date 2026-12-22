@@ -4,6 +4,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 7 — Relatórios, deploy e observabilidade
+- Relatório PDF white-label (Jinja2 + WeasyPrint) gerado no worker: capa com logo e cor do
+  escritório, resumo executivo (IA verificada ou texto padrão), comparação de regimes com gráfico e
+  tabela, preço e margem dos principais produtos, inconsistências, próximos passos e rodapé técnico
+  com versões e aviso legal obrigatório.
+- Endpoints `POST /companies/{id}/reports`, `GET /companies/{id}/reports`, `GET /reports/{id}`
+  (URL assinada de 5 minutos, auditada) e `GET /files/{token}`. Tela de relatórios no frontend.
+- Imagens Docker da API/worker e do frontend (Caddy com HTTPS automático, CSP e cabeçalhos de
+  segurança), `docker-compose.prod.yml` com migração automática e `.env.stack.example`.
+- `deploy.yml`: imagens no GHCR após o CI verde e deploy por SSH quando a VM estiver configurada.
+- Sentry também no worker; `scripts/backup.sh` (banco + storage, retenção de 14 dias, cópia no
+  S3/R2) e `scripts/restore.sh` (teste em banco temporário ou restauração real).
+- Demo com logotipo fictício do escritório. Teste de ponta a ponta cobre a geração e o download do
+  PDF na pilha Docker.
+- Restauração testada e documentada em `docs/operations.md`. Decisões no ADR-015.
+
 ### Etapa 6 — Frontend
 - App React 19 + TypeScript + Vite em `apps/web` com identidade Immanu'AI (preto, amarelo e
   branco), textos em português e cliente tipado gerado do OpenAPI (`openapi-fetch`).

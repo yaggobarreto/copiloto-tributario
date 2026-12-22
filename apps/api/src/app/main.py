@@ -56,7 +56,7 @@ def health() -> dict[str, str]:
     }
 
 
-def _init_sentry(dsn: str | None, env: str) -> None:
+def init_sentry(dsn: str | None, env: str) -> None:
     if not dsn:
         return
     import sentry_sdk
@@ -67,7 +67,7 @@ def _init_sentry(dsn: str | None, env: str) -> None:
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_json)
-    _init_sentry(settings.sentry_dsn, settings.app_env)
+    init_sentry(settings.sentry_dsn, settings.app_env)
 
     app = FastAPI(
         title="Copiloto Tributário API",
@@ -120,6 +120,7 @@ def _feature_routers() -> list[APIRouter]:
     """Roteadores dos módulos de domínio."""
     from app.modules.ai import router as ai_routes
     from app.modules.ingestion import router as ingestion_routes
+    from app.modules.reports import router as report_routes
     from app.modules.rules import router as rules_routes
     from app.modules.simulation import router as simulation_routes
     from app.modules.validation import router as validation_routes
@@ -130,6 +131,7 @@ def _feature_routers() -> list[APIRouter]:
         simulation_routes.router,
         ai_routes.router,
         rules_routes.router,
+        report_routes.router,
     ]
 
 

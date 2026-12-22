@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório CBS/IBS — {{ company.name }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 24mm 16mm;
+    @bottom-left {
+      content: "Simulação. Valide com seu contador. Regras {{ rule_set_version }} · motor {{ engine_version }}";
+      font-size: 7.5pt; color: #555;
+    }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 7.5pt; color: #555; }
+  }
+  @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.5pt; color: #111; line-height: 1.45; margin: 0; }
+  h1, h2, h3 { color: #000; margin: 0; }
+  h2 { font-size: 14pt; margin: 0 0 3mm; padding-bottom: 1.5mm; border-bottom: 1.2mm solid {{ firm.color }}; }
+  h3 { font-size: 10.5pt; margin: 4mm 0 2mm; }
+  section { margin-bottom: 7mm; }
+  section.page { page-break-before: always; }
+  p { margin: 0 0 2.5mm; }
+  .muted { color: #555; }
+  .small { font-size: 8pt; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; table-layout: fixed; }
+  table.data { font-size: 8.5pt; }
+  th { text-align: left; font-size: 7pt; text-transform: uppercase; letter-spacing: .02em; color: #333; background: #f2f2f2; padding: 1.6mm 1.6mm; vertical-align: bottom; }
+  td { padding: 1.6mm 1.6mm; border-bottom: .3mm solid #ddd; vertical-align: top; overflow-wrap: anywhere; }
+  tr, .kpi, .notice, svg { page-break-inside: avoid; }
+  .keep { page-break-inside: avoid; }
+  td.num, th.num { text-align: right; }
+  td.num, td.code { white-space: nowrap; }
+  tr.current td:first-child { font-weight: bold; }
+  table.scenarios { font-size: 8pt; }
+  .tag { display: inline-block; margin-top: .8mm; font-size: 7pt; padding: .3mm 1.8mm; border-radius: 2mm; background: #eee; color: #111; margin-left: 1mm; font-weight: normal; }
+  .tag-brand { background: {{ firm.color }}; color: {{ firm.on_color }}; }
+  .box { border: .3mm solid #ddd; border-radius: 2mm; padding: 3mm 4mm; background: #fafafa; }
+  .notice { border-left: 1.2mm solid {{ firm.color }}; background: #fafafa; padding: 3mm 4mm; }
+  .summary-text { white-space: pre-line; }
+  .kpis { display: flex; gap: 3mm; margin: 3mm 0; }
+  .kpi { flex: 1; border: .3mm solid #ddd; border-radius: 2mm; padding: 2.5mm 3mm; }
+  .kpi span { display: block; font-size: 7.5pt; text-transform: uppercase; color: #444; }
+  .kpi strong { font-size: 12pt; }
+  ul.steps { padding-left: 0; list-style: none; }
+  ul.steps li { padding: 1.5mm 0 1.5mm 7mm; position: relative; border-bottom: .3mm solid #eee; }
+  ul.steps li::before { content: ""; position: absolute; left: 0; top: 2.2mm; width: 3.2mm; height: 3.2mm; border: .4mm solid #111; border-radius: .6mm; }
+
+  /* capa */
+  .cover { height: 297mm; display: flex; flex-direction: column; }
+  .cover-band { background: {{ firm.color }}; color: {{ firm.on_color }}; padding: 16mm 16mm 12mm; }
+  .cover-band img { max-height: 22mm; max-width: 70mm; margin-bottom: 6mm; }
+  .cover-band .firm { font-size: 12pt; font-weight: bold; }
+  .cover-body { padding: 22mm 16mm; flex: 1; }
+  .cover-body h1 { font-size: 24pt; line-height: 1.15; margin-bottom: 6mm; }
+  .cover-body .company { font-size: 15pt; font-weight: bold; }
+  .cover-meta { margin-top: 10mm; }
+  .cover-meta td { border: none; padding: 1mm 0; }
+  .cover-meta td:first-child { color: #555; width: 45mm; }
+  .cover-foot { padding: 0 16mm 16mm; font-size: 8pt; color: #444; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-band">
+    {% if firm.logo %}<img src="{{ firm.logo }}" alt="Logo {{ firm.name }}"><br>{% endif %}
+    <div class="firm">{{ firm.name }}</div>
+  </div>
+  <div class="cover-body">
+    <h1>Simulação da Reforma Tributária<br>CBS e IBS</h1>
+    <div class="company">{{ company.name }}</div>
+    <div class="muted">{{ company.legal_name }} · CNPJ {{ company.cnpj }}</div>
+    <table class="cover-meta">
+      <tr><td>Período analisado</td><td>{{ period.start }} a {{ period.end }}{% if period.documents %} ({{ period.documents }} notas){% endif %}</td></tr>
+      <tr><td>Regras aplicadas</td><td>{% if period.rules_of %}vigentes em {{ period.rules_of }}{% else %}vigentes na data de cada nota{% endif %}</td></tr>
+      <tr><td>Regime atual</td><td>{{ company.regime }} · {{ company.state }}</td></tr>
+      <tr><td>Data do relatório</td><td>{{ generated_at }}</td></tr>
+      <tr><td>Versão das regras</td><td>{{ rule_set_version }}</td></tr>
+    </table>
+  </div>
+  <div class="cover-foot">
+    <div class="notice"><strong>Aviso legal.</strong> {{ legal_notice }}</div>
+  </div>
+</div>
+
+<section class="page">
+  <h2>1. Resumo executivo</h2>
+  <div class="kpis">
+    <div class="kpi"><span>Cenário atual</span><strong>{{ current_label }}</strong></div>
+    <div class="kpi"><span>Menor carga</span><strong>{{ lowest_label }}</strong></div>
+    <div class="kpi"><span>Redução possível</span><strong>{% if variation %}{{ variation | pct(1) }}{% else %}—{% endif %}</strong></div>
+  </div>
+  <div class="box summary-text">{{ summary.text }}</div>
+  <p class="small muted" style="margin-top:2mm">
+    {% if summary.source == "ai" %}Texto gerado por IA a partir dos números da simulação; cada número citado foi conferido automaticamente.{% else %}Texto padrão montado a partir dos números da simulação.{% endif %}
+  </p>
+</section>
+
+<section>
+  <h2>2. Comparação de regimes</h2>
+  <p>Carga líquida de CBS e IBS (débitos menos créditos) em cada cenário possível para a empresa.</p>
+  <svg width="{{ chart.width }}" height="{{ chart.height }}" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Carga líquida por cenário">
+    {% for b in chart.bars %}
+    <text x="0" y="{{ b.y + 17 }}" font-size="10" fill="#111">{{ b.label }}</text>
+    <rect x="{{ chart.label_w }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ chart.bar_h }}" rx="3" fill="#2b2b2b"/>
+    <text x="{{ b.value_x }}" y="{{ b.y + 17 }}" font-size="10" font-weight="bold" fill="#111">{{ b.value }}</text>
+    {% endfor %}
+  </svg>
+  <div class="keep">
+  <table class="data scenarios">
+    <colgroup><col style="width:16%"><col style="width:15.5%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:10%"><col style="width:16.5%"></colgroup>
+    <thead><tr><th>Cenário</th><th class="num">Receita</th><th class="num">Débitos</th><th class="num">Créditos</th><th class="num">Carga líquida</th><th class="num">Carga / receita</th><th class="num">Crédito ao cliente empresa</th></tr></thead>
+    <tbody>
+    {% for s in scenarios %}
+      <tr class="{{ 'current' if s.current }}">
+        <td>{{ s.label }}<br>{% if s.current %}<span class="tag">atual</span>{% endif %}{% if s.lowest %}<span class="tag tag-brand">menor carga</span>{% endif %}</td>
+        <td class="num">{{ s.revenue | brl }}</td>
+        <td class="num">{{ s.debits | brl }}</td>
+        <td class="num">{{ s.credits | brl }}</td>
+        <td class="num">{{ s.net | brl }}</td>
+        <td class="num">{{ s.rate | pct }}</td>
+        <td class="num">{{ s.b2b_credit | brl }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="small muted">Simples (CBS/IBS no DAS): CBS e IBS recolhidos dentro do Simples Nacional. Simples híbrido: Simples Nacional com CBS e IBS recolhidos por fora. Regular: regime regular de CBS e IBS. O crédito ao cliente empresa é o valor de CBS e IBS que os clientes empresa podem aproveitar nas compras desta empresa.</p>
+  {% if warnings %}
+  <div class="notice small"><strong>Observações do motor de regras:</strong>
+    <ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+</section>
+
+<section>
+  <h2>3. Impacto em preço e margem</h2>
+  <h3>Produtos e serviços com maior receita</h3>
+  {% if products %}
+  <table class="data">
+    <colgroup><col style="width:23%"><col style="width:15%"><col style="width:15%"><col style="width:12%"><col style="width:10%"><col style="width:12%"><col style="width:13%"></colgroup>
+    <thead><tr><th>Item</th><th>NCM/NBS</th><th class="num">Receita no período</th><th class="num">Preço médio</th><th class="num">CBS+IBS</th><th class="num">Tributo por unidade</th><th class="num">Preço com tributo</th></tr></thead>
+    <tbody>
+    {% for p in products %}
+      <tr>
+        <td>{{ p.description }}</td>
+        <td class="code">{{ p.code }}</td>
+        <td class="num">{{ p.revenue | brl }}</td>
+        <td class="num">{{ p.unit_price | brl }}</td>
+        <td class="num">{{ p.rate | pct }}{% if p.reduction > 0 %}<br><span class="small muted">redução {{ p.reduction | pct(0) }}</span>{% endif %}</td>
+        <td class="num">{{ p.unit_tax | brl }}</td>
+        <td class="num">{{ p.price_with_tax | brl }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted">Alíquotas de CBS e IBS do item pelas regras de {{ product_reference }}, cobradas por fora do preço. No Simples Nacional com recolhimento dentro do DAS, a cobrança segue a tabela do Simples.</p>
+  {% else %}
+  <p class="muted">Sem notas de venda no período.</p>
+  {% endif %}
+
+  <h3>Simulações de preço feitas</h3>
+  {% if pricing %}
+  <table class="data">
+    <thead><tr><th>Produto</th><th>Tipo</th><th class="num">Custo líquido</th><th class="num">Preço final</th><th class="num">CBS+IBS</th><th class="num">Margem</th></tr></thead>
+    <tbody>
+    {% for p in pricing %}
+      <tr>
+        <td>{{ p.product }}</td><td>{{ p.mode }}</td>
+        <td class="num">{{ p.net_cost | brl }}</td>
+        <td class="num">{{ p.final_price | brl }}</td>
+        <td class="num">{{ p.tax | brl }}</td>
+        <td class="num">{{ p.margin | pct }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Nenhuma simulação de preço feita para esta empresa. Use a tela "Preço e margem" para incluir produtos neste relatório.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>4. Inconsistências nas notas</h2>
+  {% if issues %}
+  <table class="data">
+    <colgroup><col style="width:14%"><col style="width:56%"><col style="width:16%"><col style="width:14%"></colgroup>
+    <thead><tr><th>Código</th><th>Descrição</th><th>Tipo</th><th class="num">Em aberto</th></tr></thead>
+    <tbody>
+    {% for i in issues %}
+      <tr><td>{{ i.code }}</td><td>{{ i.title }}</td><td>{{ i.severity }}</td><td class="num">{{ i.count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted">Notas com erro podem distorcer a simulação. A lista completa está no sistema.</p>
+  {% else %}
+  <p>Nenhuma inconsistência em aberto nas notas importadas.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>5. Próximos passos com o contador</h2>
+  <ul class="steps">
+    {% for s in next_steps %}<li>{{ s }}</li>{% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>6. Informações técnicas</h2>
+  <table class="data">
+    <colgroup><col style="width:32%"><col style="width:68%"></colgroup>
+    <tr><td>Versão das regras</td><td>{{ rule_set_version }}</td></tr>
+    <tr><td>Versão do motor de cálculo</td><td>{{ engine_version }}</td></tr>
+    <tr><td>Simulação de referência</td><td>{{ simulation_id }}</td></tr>
+    <tr><td>Escritório responsável</td><td>{{ firm.name }}</td></tr>
+  </table>
+  <div class="notice"><strong>Aviso legal.</strong> {{ legal_notice }}</div>
+  {% if firm.footer %}<p class="small muted" style="margin-top:3mm">{{ firm.footer }}</p>{% endif %}
+</section>
+
+</body>
+</html>
