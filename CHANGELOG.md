@@ -4,6 +4,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 5 — Simulações e IA
+- Simulação de regime (com projeção opcional para as regras de outra data), preço/margem
+  (margem desejada → preço, ou preço → margem) e carteira assíncrona com progresso e ranking.
+- Toda simulação grava entrada completa, saída com `trace`, `rule_set_version`,
+  `engine_version` e registro em `audit_log`.
+- Endpoints de visão geral da empresa e produtos mais vendidos (base da simulação de preço).
+- Conjuntos de regras: ativo (banco ou seed), administração (listar, importar seed, criar
+  rascunho, publicar) restrita ao administrador da plataforma.
+- Explicação por IA (`POST /simulations/{id}/explanation`) com SDK `anthropic`, prompt
+  versionado, fatos formatados sem dados pessoais, cache por `cache_key`, limites mensais de
+  tokens, verificador de números com uma nova tentativa e texto padrão sem `AI_API_KEY`.
+- Interfaces das ferramentas do futuro agente (SPEC §13.4) em `modules/ai/tools.py`.
+- Decisões registradas no ADR-013.
+
 ### Etapa 4 — Ingestão e validação
 - Abstração de storage (`local` e S3/R2 via boto3) com links de download assinados (HMAC).
 - Upload de XML/ZIP em `POST /companies/{id}/documents/upload` (202 + lote), com limites de

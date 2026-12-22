@@ -118,10 +118,19 @@ def create_app() -> FastAPI:
 
 def _feature_routers() -> list[APIRouter]:
     """Roteadores dos módulos de domínio."""
+    from app.modules.ai import router as ai_routes
     from app.modules.ingestion import router as ingestion_routes
+    from app.modules.rules import router as rules_routes
+    from app.modules.simulation import router as simulation_routes
     from app.modules.validation import router as validation_routes
 
-    return [ingestion_routes.router, validation_routes.router]
+    return [
+        ingestion_routes.router,
+        validation_routes.router,
+        simulation_routes.router,
+        ai_routes.router,
+        rules_routes.router,
+    ]
 
 
 app = create_app()

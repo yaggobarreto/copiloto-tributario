@@ -22,7 +22,7 @@ Comandos:
 - Lint e tipos: uv run ruff check . && uv run ruff format --check . && uv run mypy
 - Gerar demo: uv run python scripts/seed_demo.py (Etapa 4+)
 
-Estado atual: Etapas 0 a 4 concluídas (ver CHANGELOG.md). Próxima: Etapa 5 (simulações e IA).
+Estado atual: Etapas 0 a 5 concluídas (ver CHANGELOG.md). Próxima: Etapa 6 (frontend).
 Testes da API precisam do Postgres do docker compose (porta 5434); criam o banco copiloto_test.
 Regras do motor: docs/rules/engine-rules.md. Marca: docs/brand/ (Immanu'AI).
 - Gerar notas sintéticas: uv run python -m synthetic_data generate-portfolio --companies 25 --seed 7 --out ./data/demo

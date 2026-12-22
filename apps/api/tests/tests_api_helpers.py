@@ -2,7 +2,14 @@
 
 import uuid
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from synthetic_data.generator import CompanyDataset, YearMonth, generate_company
+from synthetic_data.output import render_document
 
 PASSWORD = "senha-forte-123"
 
@@ -46,3 +53,46 @@ def upload(client: Any, headers: dict[str, str], company_id: Any, name: str, dat
         headers=headers,
         files={"file": (name, data, "application/octet-stream")},
     )
+
+
+# ----- dados sintéticos -----------------------------------------------------------
+# Período no passado: VAL-010 sinaliza datas futuras em relação a hoje.
+START = YearMonth(2026, 1)
+
+
+def dataset(profile: str, seed: int = 3, error_rate: str = "0.30") -> CompanyDataset:
+    return generate_company(
+        profile, seed=seed, start=START, months=3, error_rate=Decimal(error_rate)
+    )
+
+
+def insert_company(s: Session, firm_id: uuid.UUID, ds: CompanyDataset) -> uuid.UUID:
+    c = ds.company.to_dict()
+    with s.begin():
+        return uuid.UUID(
+            str(
+                s.execute(
+                    text(
+                        "INSERT INTO company (firm_id, cnpj, legal_name, trade_name, state, "
+                        "city_ibge_code, tax_regime, cbs_ibs_option, sector_profile, "
+                        "is_synthetic) VALUES (:f, :cnpj, :ln, :tn, :st, :city, :reg, :opt, "
+                        ":sec, true) RETURNING id"
+                    ),
+                    {
+                        "f": firm_id,
+                        "cnpj": c["cnpj"],
+                        "ln": c["legal_name"],
+                        "tn": c["trade_name"],
+                        "st": c["state"],
+                        "city": c["city_ibge_code"],
+                        "reg": c["tax_regime"],
+                        "opt": c["cbs_ibs_option"],
+                        "sec": c["sector_profile"],
+                    },
+                ).scalar_one()
+            )
+        )
+
+
+def zip_of(ds: CompanyDataset) -> bytes:
+    return make_zip({f"{d.access_key}.xml": render_document(d).encode() for d in ds.documents})
